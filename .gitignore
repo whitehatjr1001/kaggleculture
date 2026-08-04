@@ -1,0 +1,27 @@
+# Local environments and credentials
+.venv/
+venv/
+env/
+.kaggle/
+.env
+.env.*
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+
+# Notebook/editor state
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+
+# Generated experiment output
+replays/*
+*.log
+dist/
+build/
+*.egg-info/
