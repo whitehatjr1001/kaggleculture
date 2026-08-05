@@ -129,3 +129,23 @@ generate policy parameters
 No runtime training, network access, or LLM calls belong in the submitted
 agent. Training happens offline through simulator rollouts; the final file
 must be a deterministic executable policy.
+
+## Market v3: seat-0 search
+
+Episode `90156235` showed large wheat orders by the opponent immediately around
+town-demand turns. Two full-game searches rejected both naive wheat quantity
+multipliers and a buy-then-sell carry overlay; both reduced final cash. The
+replay quantities were part of a coordinated market schedule, not an isolated
+profitable rule that could be copied safely.
+
+The useful mutation was simpler: put existing SELL orders first, multiply
+non-wheat quantities by 1.25 below base price and 3 at or above base price, and
+request 8x liquidation on day 29. Selection used player 0 only because all
+recent official placements for this submission family were in that seat.
+
+Against `mc_v1` and `market_v2` on training seeds `386191385` and `1756606199`,
+market-v3 won 4/4 with average margin +600.8 and worst margin +389; market-v2
+won 0/4 with average margin -700.8. An independent run of the packaged files on
+held-out seeds 1–12 improved from 7/24 to 16/24 wins and average margin from
+-2,046.5 to -151.2. The negative average means the policy is an improvement,
+not a universal win.

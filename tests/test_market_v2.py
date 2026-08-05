@@ -4,6 +4,7 @@ from kaggle_environments import make
 
 
 OFFICIAL_LOSS_SEED = 1_756_606_199
+WHEAT_REPLAY_SEED = 386_191_385
 
 
 def load(path, name):
@@ -14,12 +15,12 @@ def load(path, name):
     return module
 
 
-def margin(strategy_path, name):
+def margin(strategy_path, name, seed=OFFICIAL_LOSS_SEED, opponent_path="reference/kaitofukami-v18.py"):
     candidate = load(strategy_path, name)
-    reference = load("reference/kaitofukami-v18.py", f"{name}_reference")
+    reference = load(opponent_path, f"{name}_reference")
     env = make(
         "kaggriculture",
-        configuration={"episodeSteps": 720, "seed": OFFICIAL_LOSS_SEED},
+        configuration={"episodeSteps": 720, "seed": seed},
     )
     env.run([candidate.agent, reference.agent])
     final = env.steps[-1]
@@ -38,7 +39,22 @@ def test_submission_matches_local_market_v2():
     assert submission == local, (submission, local)
 
 
+def test_market_v3_improves_market_v2_on_replay_seed():
+    opponent = "strategies/monte_carlo_candidate.py"
+    market_v2 = margin("strategies/market_v2.py", "market_v2_replay", WHEAT_REPLAY_SEED, opponent)
+    market_v3 = margin("strategies/market_v3.py", "market_v3", WHEAT_REPLAY_SEED, opponent)
+    assert market_v3 > market_v2, (market_v3, market_v2)
+
+
+def test_submission_matches_local_market_v3():
+    local = margin("strategies/market_v3.py", "market_v3_local", WHEAT_REPLAY_SEED)
+    submission = margin("submissions/market_v3/main.py", "market_v3_submission", WHEAT_REPLAY_SEED)
+    assert submission == local, (submission, local)
+
+
 if __name__ == "__main__":
     test_market_v2_improves_official_player_zero_loss()
     test_submission_matches_local_market_v2()
+    test_market_v3_improves_market_v2_on_replay_seed()
+    test_submission_matches_local_market_v3()
     print("ok")
